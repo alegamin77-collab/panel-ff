@@ -1,0 +1,7 @@
+{
+  "appId": "ai.venice.panelff",
+  "appName": "Panel FF",
+  "webDir": "www",
+  "ios": { "contentInset": "always" },
+  "server": { "iosScheme": "capacitor" }
+}
