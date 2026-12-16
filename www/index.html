@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0406">
+<title>Panel FF</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0a0406;min-height:100vh}
+body{display:grid;place-items:start center;font-family:-apple-system,"Segoe UI",Inter,sans-serif}
+#app{--red:#e11d48;--red2:#ff4d6d;--card:#1b0b10;--line:#3a1a22;--txt:#f6e9ec;--mut:#a68a92;
+ width:100%;max-width:430px;min-height:100vh;color:var(--txt);
+ background:radial-gradient(130% 60% at 50% 0%,#2a0b12,#12070a 60%,#0a0406);overflow:hidden;
+ padding-bottom:env(safe-area-inset-bottom)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 14px 6px;font-size:10px;color:#c9a9b2}
+.top b{font-size:15px;color:#fff;font-weight:500}
+.eng{display:flex;align-items:center;gap:5px;font-size:9px;letter-spacing:.06em}
+.eng i{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
+.main{padding:0 10px 10px}
+.sec{display:none}.sec.on{display:block}
+.card{background:linear-gradient(180deg,#210d13,#170a0e);border:1px solid var(--line);border-radius:22px;padding:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.badge{font-size:9px;letter-spacing:.08em;border-radius:999px;padding:4px 8px;border:1px solid #5a2029;color:#ff8fa3;display:flex;gap:5px;align-items:center}
+.badge i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge.gray{color:var(--mut);border-color:var(--line)}
+.stage{position:relative;height:290px;margin-top:6px;border-radius:16px;overflow:hidden;background:#0a0406}
+#c3d{position:absolute;inset:0}
+.zone{position:absolute;display:flex;align-items:center;gap:6px;background:rgba(20,9,13,.82);border:1px solid #4a222b;border-radius:999px;padding:5px 10px 5px 7px;font-size:11px;cursor:pointer;user-select:none;transition:.16s}
+.zone .bx{width:13px;height:13px;border-radius:4px;border:1px solid #6b3038;display:grid;place-items:center;font-size:9px;color:#0b0608}
+.zone.on{border-color:var(--red2);background:rgba(225,29,72,.22);box-shadow:0 0 14px rgba(225,29,72,.35)}
+.zone.on .bx{background:var(--red2);border-color:var(--red2)}
+.zone[data-z="Cabeza"]{left:12px;top:14px}.zone[data-z="Cuello"]{right:12px;top:50px}
+.zone[data-z="Pecho"]{left:8px;top:118px}.zone[data-z="Drag"]{right:8px;top:110px}
+.zone[data-z="Balas mágicas"]{right:44px;top:206px}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.ghost{font-size:10px;color:#ffb3c1;border:1px solid #5a2029;background:rgba(225,29,72,.1);border-radius:999px;padding:6px 10px;cursor:pointer}
+.ghost.ok{color:#8ef0b0;border-color:#2c5f3d;background:rgba(34,197,94,.12)}
+.none{display:flex;align-items:center;gap:5px;font-size:11px;border:1px solid #2c5f3d;background:rgba(34,197,94,.14);color:#8ef0b0;border-radius:999px;padding:5px 12px;cursor:pointer}
+.none .ck{width:13px;height:13px;border-radius:4px;background:#22c55e;color:#04210f;display:grid;place-items:center;font-size:9px}
+.atj{width:44px;height:36px;border-radius:12px;border:1px solid #1f5c46;background:rgba(16,90,70,.35);color:#7fe3c0;font-size:8px;cursor:pointer}
+.holo{margin-top:10px;border:1px dashed #7a2634;border-radius:18px;padding:10px;display:flex;gap:10px;align-items:center;background:linear-gradient(90deg,rgba(120,20,35,.25),rgba(40,8,14,.1));cursor:pointer}
+.holo .thumb{width:56px;height:56px;border-radius:12px;border:1px dashed #7a2634;display:grid;place-items:center;font-size:17px;color:#ffb3c1;flex:none;background:#160a0e}
+.holo h4{margin:0;font-size:11px}.holo p{margin:2px 0 0;font-size:10px;color:#b3939b}
+.panel{margin-top:10px;border:1px solid var(--line);border-radius:18px;padding:10px;background:linear-gradient(180deg,#1c0c11,#150a0d)}
+.ttl{display:flex;gap:8px;align-items:flex-start}
+.dot{width:15px;height:15px;border-radius:50%;border:2px solid #5a2029;flex:none;margin-top:2px;transition:.2s}
+.ttl h3{margin:0;font-size:10px;letter-spacing:.1em;color:#ffb3c1}
+.ttl p{margin:3px 0 0;font-size:10px;color:#b3939b;line-height:1.4}
+.logb{margin-left:auto;font-size:8px;border:1px solid var(--line);border-radius:999px;padding:4px 7px;color:var(--mut);white-space:nowrap;cursor:pointer}
+.fields{display:flex;gap:6px;margin-top:9px}
+.fld{flex:1;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#13080c;min-width:0}
+.fld span{font-size:8px;color:#8e737b;display:flex;justify-content:space-between}
+.fld b{font-size:9.5px;font-weight:400;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:flex;gap:6px;margin-top:9px}
+.btn{flex:1;border-radius:12px;padding:9px;font-size:10px;border:1px solid var(--line);background:#1a0b10;color:#8e737b;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;font-family:inherit}
+.btn.main{background:linear-gradient(180deg,#b5163a,#8d0f2c);border-color:var(--red);color:#fff}
+.btn.main:disabled{background:#2a1219;border-color:var(--line);color:#8e737b}
+.btn.vz{flex:none;width:50px;flex-direction:column;gap:2px;font-size:7.5px}
+.btn.vz.rec{border-color:var(--red);color:#ff8fa3;animation:pulse 1s infinite}
+@keyframes pulse{50%{background:rgba(225,29,72,.25)}}
+.last{display:flex;justify-content:space-between;font-size:8.5px;color:#8e737b;margin-top:8px}
+.tabs{display:flex;background:#150a0e;border-top:1px solid var(--line);padding:6px 8px 8px;position:sticky;bottom:0}
+.tab{flex:1;text-align:center;font-size:8px;color:#8e737b;padding:5px 0;border-radius:14px;cursor:pointer;border:1px solid transparent}
+.tab .ic{display:block;font-size:14px}
+.tab.on{background:rgba(225,29,72,.18);color:#ff8fa3;border-color:#7a2634}
+.h2{font-size:10px;letter-spacing:.12em;color:#ffb3c1;margin:4px 2px 8px}
+.sub{font-size:10px;color:#b3939b;margin:-4px 2px 10px;line-height:1.4}
+.metric{display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#150a0e;margin-bottom:6px;font-size:10px}
+.metric b{font-weight:500}.metric .g{color:#8ef0b0}
+.logbox{border:1px solid var(--line);border-radius:14px;background:#100609;padding:8px;height:190px;overflow-y:auto;font-size:9.5px;line-height:1.6}
+.logbox div{border-bottom:1px solid #241016;padding:3px 0;color:#c9a9b2;display:flex;gap:6px}
+.logbox time{color:#7d5f68}
+.search{width:100%;background:#13080c;border:1px solid var(--line);border-radius:12px;padding:9px 11px;color:var(--txt);font-size:11px;font-family:inherit;outline:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.sk{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#150a0e;cursor:pointer;position:relative}
+.sk .im{height:62px;display:grid;place-items:center;font-size:20px;color:#ffd0d8}
+.sk .tx{padding:6px 8px}.sk b{font-size:9.5px;font-weight:400;display:block}
+.sk small{font-size:8px;color:var(--mut)}
+.sk.sel{border-color:var(--red2);box-shadow:0 0 12px rgba(225,29,72,.3)}
+.sk .fv{position:absolute;right:6px;top:6px;font-size:11px;opacity:.45}
+.sk .fv.on{opacity:1;color:#ffd166}
+.set{display:flex;align-items:center;justify-content:space-between;padding:9px 2px;border-bottom:1px solid #241016;font-size:10.5px}
+.sw{width:38px;height:21px;border-radius:999px;background:#331620;border:1px solid var(--line);position:relative;cursor:pointer;flex:none}
+.sw i{position:absolute;left:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#8e737b;transition:.15s}
+.sw.on{background:rgba(225,29,72,.35);border-color:var(--red)}
+.sw.on i{left:19px;background:var(--red2)}
+input[type=range]{width:100%;accent-color:var(--red);height:22px}
+.val{font-size:10px;color:#ff8fa3}
+textarea{width:100%;height:74px;background:#13080c;border:1px solid var(--line);border-radius:12px;padding:9px;color:var(--txt);font-size:10.5px;font-family:inherit;resize:none;outline:none}
+.out{border:1px solid #2c5f3d;background:rgba(34,197,94,.07);border-radius:14px;padding:9px;margin-top:8px;font-size:10px;line-height:1.5;color:#c8f7d8;display:none}
+.out.on{display:block}
+.toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:#241016;border:1px solid #5a2029;color:#ffd0d8;font-size:10.5px;padding:8px 14px;border-radius:999px;opacity:0;transition:.22s;pointer-events:none;z-index:99}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="top">
+  <span class="eng"><i></i>MOTOR CONECTADO</span>
+  <b id="clock">00:00</b>
+  <span>OB48 · 18%</span>
+</div>
+<div class="main">
+<section class="sec on" id="s-aim">
+  <div class="card">
+    <div class="row"><span class="badge"><i></i>3D LIVE</span><span class="badge gray"><i></i><span id="aimState">SIN AIM</span></span></div>
+    <div class="stage">
+      <div id="c3d"></div>
+      <div class="zone" data-z="Cabeza"><span class="bx"></span>Cabeza</div>
+      <div class="zone" data-z="Cuello"><span class="bx"></span>Cuello</div>
+      <div class="zone" data-z="Pecho"><span class="bx"></span>Pecho</div>
+      <div class="zone" data-z="Drag"><span class="bx"></span>Drag</div>
+      <div class="zone" data-z="Balas mágicas"><span class="bx"></span>Balas mágicas</div>
+    </div>
+    <div class="foot">
+      <span class="ghost" id="uid">◈ VINCULAR UID</span>
+      <span class="none" id="noneBtn"><span class="ck">✓</span>None</span>
+      <span class="atj" id="atjBtn">ATAJOS</span>
+    </div>
+  </div>
+  <div class="holo" id="holoCard">
+    <span class="thumb" id="holoIcon">✦</span>
+    <div><h4 id="holoName">SIN HOLO</h4><p id="holoSub">Toca para cambiar de holo</p></div>
+    <span style="margin-left:auto;color:#a68a92;font-size:14px">⟳</span>
+  </div>
+  <div class="panel">
+    <div class="ttl"><span class="dot" id="dot"></span>
+      <div><h3 id="pstate">DESACTIVADO</h3><p id="ptxt">Selecciona una zona de Aim o un Holo para preparar el paquete.</p></div>
+      <span class="logb" id="toEstado">▤ REGISTRO</span>
+    </div>
+    <div class="fields">
+      <div class="fld"><span>AIM <em>● SIN ELEGIR</em></span><b id="fAim">SIN AIM</b></div>
+      <div class="fld"><span>HOLO <em>● SIN ELEGIR</em></span><b id="fHolo">SIN HOLO</b></div>
+    </div>
+    <div style="margin-top:9px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:9px;color:#8e737b;white-space:nowrap">FUERZA</span>
+      <input type="range" id="force" min="20" max="100" step="5" value="40">
+      <span class="val" id="forceV">40%</span>
+    </div>
+    <div class="acts">
+      <button class="btn main" id="go" disabled>AIM · 40%</button>
+      <button class="btn" id="off">↺ DESACTIVAR</button>
+      <button class="btn vz" id="vz">🎙<span>VOZ</span></button>
+    </div>
+    <div class="last"><span>◷ <span id="lastAct">Fondos actualizados</span></span><span id="stamp">—</span></div>
+  </div>
+</section>
+
+<section class="sec" id="s-ia">
+  <div class="h2">ASISTENTE DE PAQUETES</div>
+  <p class="sub">Describe tu dispositivo, rango y estilo. Se arma un paquete con zonas y sensibilidad coherentes.</p>
+  <textarea id="prompt" placeholder="Ej: iPhone 13, media distancia con AK, mano tranquila, quiero pecho y cuello"></textarea>
+  <button class="btn main" id="gen" style="margin-top:8px;flex:none;width:100%">Analizar y proponer paquete</button>
+  <div class="out" id="out"></div>
+  <button class="btn" id="useOut" style="margin-top:8px;display:none;width:100%;flex:none">Usar este paquete</button>
+</section>
+
+<section class="sec" id="s-estado">
+  <div class="h2">ESTADO DEL SISTEMA</div>
+  <div class="metric"><span>Motor</span><b class="g">Conectado</b></div>
+  <div class="metric"><span>UID vinculada</span><b id="mUid">—</b></div>
+  <div class="metric"><span>Paquete activo</span><b id="mPkg">Ninguno</b></div>
+  <div class="metric"><span>Latencia</span><b id="mLat">— ms</b></div>
+  <div class="metric"><span>Versión soportada</span><b>OB48</b></div>
+  <div class="h2" style="margin-top:12px">REGISTRO</div>
+  <div class="logbox" id="logBox"></div>
+  <div class="acts" style="margin-top:9px">
+    <button class="btn" id="exp">↓ Exportar paquete</button>
+    <button class="btn" id="impBtn">↑ Importar</button>
+    <input type="file" id="imp" accept=".json" hidden>
+  </div>
+</section>
+
+<section class="sec" id="s-skins">
+  <div class="h2">CATÁLOGO DE HOLOS</div>
+  <input class="search" id="q" placeholder="Buscar holo…">
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="sec" id="s-config">
+  <div class="h2">CONFIGURACIÓN</div>
+  <div class="set"><span>Sonido del panel</span><span class="sw on" data-k="sound"><i></i></span></div>
+  <div class="set"><span>Vibración</span><span class="sw on" data-k="vib"><i></i></span></div>
+  <div class="set"><span>Confirmar antes de aplicar</span><span class="sw on" data-k="confirm"><i></i></span></div>
+  <div class="set"><span>Fuerza por defecto</span><span class="val" id="defV">40%</span></div>
+  <div style="padding:8px 2px"><input type="range" id="defForce" min="20" max="100" step="5" value="40"></div>
+  <div class="set"><span>UID vinculada</span><span style="color:#8e737b" id="cfgUid">ninguna</span></div>
+  <div class="set"><span>Paquetes aplicados</span><span style="color:#8e737b" id="cfgCount">0</span></div>
+  <button class="btn" id="reset" style="width:100%;margin-top:10px">Restablecer panel</button>
+  <p class="sub" style="margin-top:10px">Los datos se guardan en este dispositivo. Exporta tu paquete desde Estado para llevarlo a otro.</p>
+</section>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-t="aim"><span class="ic">◎</span>Aim</div>
+  <div class="tab" data-t="ia"><span class="ic">✦</span>IA</div>
+  <div class="tab" data-t="estado"><span class="ic">▮▮</span>Estado</div>
+  <div class="tab" data-t="skins"><span class="ic">👕</span>Skins</div>
+  <div class="tab" data-t="config"><span class="ic">⚙</span>Config</div>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const DEF={zones:[],holo:null,force:40,state:'off',uid:null,log:[],favs:[],count:0,sound:true,vib:true,confirm:true,defForce:40};
+let S=Object.assign({},DEF,JSON.parse(localStorage.getItem('ffpanel')||'{}'));
+const save=()=>localStorage.setItem('ffpanel',JSON.stringify(S));
+const $=id=>document.getElementById(id);
+const HOLOS=[{id:'llama',n:'Llama de fuego',s:'Conjunto',c:'#ff6a1a'},{id:'cyber',n:'Cyber neón',s:'Superior',c:'#22d3ee'},
+{id:'fan',n:'Fantasma',s:'Conjunto',c:'#a78bfa'},{id:'gold',n:'Dorado',s:'Conjunto',c:'#fbbf24'},
+{id:'sakura',n:'Sakura',s:'Inferior',c:'#f472b6'},{id:'hielo',n:'Hielo eterno',s:'Conjunto',c:'#60a5fa'},
+{id:'dragon',n:'Dragón rojo',s:'Superior',c:'#ef4444'},{id:'tox',n:'Tóxico',s:'Mochila',c:'#a3e635'},
+{id:'void',n:'Vacío',s:'Conjunto',c:'#818cf8'},{id:'militar',n:'Táctico',s:'Inferior',c:'#94a3b8'}];
+let ac;
+function beep(f=520,d=.06,v=.05){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';
+g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function buzz(p=8){if(S.vib&&navigator.vibrate)navigator.vibrate(p)}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1700)}
+
+const host=$('c3d'),W=()=>host.clientWidth||330,H=()=>host.clientHeight||290;
+const rn=new THREE.WebGLRenderer({antialias:true,alpha:true});
+rn.setPixelRatio(Math.min(devicePixelRatio,2));rn.setSize(W(),H());host.appendChild(rn.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,W()/H(),.1,100);
+cam.position.set(0,1.25,4.1);cam.lookAt(0,1.02,0);
+sc.add(new THREE.HemisphereLight(0xffd9e0,0x1a0a10,1.1));
+const L1=new THREE.PointLight(0xff3355,22,9);L1.position.set(1.8,2.4,2.4);sc.add(L1);
+const L2=new THREE.PointLight(0x66aaff,10,9);L2.position.set(-2,1.2,-1.6);sc.add(L2);
+const skin=new THREE.MeshStandardMaterial({color:0x2b2b31,roughness:.65,metalness:.15});
+const fire=new THREE.MeshStandardMaterial({color:0xff6a1a,emissive:0xff4a00,emissiveIntensity:1.3,roughness:.4});
+const g=new THREE.Group();sc.add(g);const parts={};
+const add=(k,geo,mat,x,y,z,rz=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.z=rz;g.add(m);parts[k]=m};
+add('legL',new THREE.CapsuleGeometry(.13,.62,4,14),skin,-.14,.45,0,.03);
+add('legR',new THREE.CapsuleGeometry(.13,.62,4,14),skin,.14,.45,0,-.03);
+add('shinL',new THREE.CapsuleGeometry(.075,.3,4,12),fire,-.14,.13,0,.03);
+add('shinR',new THREE.CapsuleGeometry(.075,.3,4,12),fire,.14,.13,0,-.03);
+add('chest',new THREE.CapsuleGeometry(.24,.46,6,18),skin,0,1.08,0);
+add('core',new THREE.SphereGeometry(.075,.16,.16),fire,0,1.12,.21);
+add('armL',new THREE.CapsuleGeometry(.075,.42,4,12),skin,-.42,1.12,0,.32);
+add('armR',new THREE.CapsuleGeometry(.075,.42,4,12),skin,.42,1.12,0,-.32);
+add('head',new THREE.SphereGeometry(.175,22,22),skin,0,1.55,0);
+add('neck',new THREE.CylinderGeometry(.09,.11,.09,16),skin,0,1.37,0);
+add('cap',new THREE.CylinderGeometry(.18,.185,.09,22),skin,0,1.68,0);
+add('brim',new THREE.BoxGeometry(.26,.02,.14),fire,0,1.68,.1);
+const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.53,64),new THREE.MeshBasicMaterial({color:0xe11d48,transparent:true,opacity:.7,side:THREE.DoubleSide}));
+ring.rotation.x=-Math.PI/2;ring.position.y=.02;sc.add(ring);
+let t=0;(function loop(){t+=.008;g.rotation.y=Math.sin(t)*.35;rn.render(sc,cam);requestAnimationFrame(loop)})();
+addEventListener('resize',()=>{rn.setSize(W(),H());cam.aspect=W()/H();cam.updateProjectionMatrix()});
+const glow={Cabeza:['head'],Cuello:['neck'],Pecho:['chest','core'],Drag:['armR'],'Balas mágicas':['shinL','shinR']};
+function paint(){for(const k in parts)parts[k].material=skin;
+S.zones.forEach(z=>(glow[z]||[]).forEach(p=>{if(parts[p])parts[p].material=fire}))}
+
+function log(m){S.log.unshift({t:new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}),m});
+S.log=S.log.slice(0,40);save();renderLog()}
+function renderLog(){$('logBox').innerHTML=S.log.map(x=>`<div><time>${x.t}</time><span>${x.m}</span></div>`).join('')||'<div style="border:0;color:#7d5f68">Sin actividad</div>'}
+
+function render(){
+ const has=S.zones.length>0,h=HOLOS.find(x=>x.id===S.holo),ready=has||!!h;
+ $('aimState').textContent=has?`AIM · ${S.force}%`:'SIN AIM';
+ $('fAim').textContent=has?S.zones.join(' + '):'SIN AIM';
+ $('fHolo').textContent=h?h.n:'SIN HOLO';
+ $('holoName').textContent=h?h.n:'SIN HOLO';
+ $('holoSub').textContent=h?`${h.s} · equipado en paquete`:'Toca para cambiar de holo';
+ $('holoIcon').style.color=h?h.c:'#ffb3c1';
+ $('holoIcon').style.background=h?h.c+'22':'#160a0e';
+ $('go').disabled=!ready;
+ $('go').textContent=S.state==='on'?`ACTIVO · ${S.force}%`:'AIM · '+S.force+'%';
+ $('forceV').textContent=S.force+'%';$('force').value=S.force;
+ $('dot').style.borderColor=S.state==='on'?'#22c55e':ready?'#e11d48':'#5a2029';
+ $('dot').style.boxShadow=S.state==='on'?'0 0 10px #22c55e':ready?'0 0 8px #e11d48':'none';
+ const txt={off:['DESACTIVADO','Selecciona una zona de Aim o un Holo para preparar el paquete.'],
+ ready:['LISTO','Paquete preparado. Pulsa AIM para aplicarlo en la partida.'],
+ on:['ACTIVO EN PARTIDA','Paquete aplicado. Usa Desactivar para volver a neutro.']}[S.state]||['DESACTIVADO',''];
+ $('pstate').textContent=txt[0];$('ptxt').textContent=txt[1];
+ $('mUid').textContent=S.uid||'—';$('cfgUid').textContent=S.uid||'ninguna';
+ $('mPkg').textContent=ready?`${S.zones.length} zona(s) · ${S.force}%${h?' · '+h.n:''}`:'Ninguno';
+ $('cfgCount').textContent=S.count;$('defV').textContent=S.defForce+'%';$('defForce').value=S.defForce;
+ document.querySelectorAll('.zone').forEach(z=>{const on=S.zones.includes(z.dataset.z);
+ z.classList.toggle('on',on);z.querySelector('.bx').textContent=on?'✓':''});
+ document.querySelectorAll('.sw').forEach(w=>w.classList.toggle('on',!!S[w.dataset.k]));
+ $('uid').classList.toggle('ok',!!S.uid);
+ $('uid').textContent=S.uid?`◈ UID ${S.uid}`:'◈ VINCULAR UID';
+ paint();save();
+}
+
+document.querySelectorAll('.zone').forEach(z=>z.onclick=()=>{
+ const k=z.dataset.z,i=S.zones.indexOf(k);
+ i<0?S.zones.push(k):S.zones.splice(i,1);
+ S.state=(S.zones.length||S.holo)?'ready':'off';buzz();beep(600);
+ log(`Zona ${i<0?'añadida':'quitada'}: ${k}`);render()});
+$('force').oninput=e=>{S.force=+e.target.value;render()};
+$('go').onclick=()=>{
+ if(S.confirm&&S.state!=='on'){toast('Toca de nuevo para confirmar');S.confirm=false;setTimeout(()=>S.confirm=true,2200);return}
+ S.state='on';S.count++;$('lastAct').textContent='Paquete aplicado';
+ $('stamp').textContent=new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+ buzz([10,40,10]);beep(720,.09,.07);
+ log(`Paquete aplicado · ${S.zones.join(', ')||'sin zona'} · ${S.force}%${S.holo?' · holo '+S.holo:''}`);render()};
+$('off').onclick=()=>{S.state='off';S.zones=[];$('lastAct').textContent='Paquete desactivado';buzz(14);beep(320,.08);log('Paquete desactivado');render()};
+$('uid').onclick=()=>{const v=prompt('Introduce tu UID de Free Fire (8-12 dígitos)');if(!v)return;
+ if(!/^\d{8,12}$/.test(v.trim()))return toast('UID inválida');
+ S.uid=v.trim();log('UID vinculada: '+S.uid);toast('UID vinculada');beep(680);render()};
+$('noneBtn').onclick=()=>{S.zones=[];S.state=S.holo?'ready':'off';toast('Zonas limpiadas');render()};
+$('atjBtn').onclick=()=>{if(!S.zones.length)return toast('Elige una zona primero');
+ S.zones=['Cabeza','Pecho','Balas mágicas'];S.force=Math.max(S.force,60);S.state='ready';
+ toast('Atajo: rush + balas mágicas');log('Atajo rápido aplicado');render()};
+$('toEstado').onclick=()=>tab('estado');
+$('holoCard').onclick=()=>tab('skins');
+
+function tab(k){document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t===k));beep(480,.04)}
+document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>tab(x.dataset.t));
+
+function renderGrid(f=''){
+ $('grid').innerHTML=HOLOS.filter(h=>h.n.toLowerCase().includes(f.toLowerCase()))
+ .map(h=>`<div class="sk ${S.holo===h.id?'sel':''}" data-h="${h.id}">
+  <span class="fv ${S.favs.includes(h.id)?'on':''}" data-f="${h.id}">★</span>
+  <div class="im" style="background:linear-gradient(160deg,${h.c}33,#150a0e)">✦</div>
+  <div class="tx"><b>${h.n}</b><small>${h.s}</small></div></div>`).join('')||'<p class="sub">Sin resultados</p>';
+ $('grid').querySelectorAll('.sk').forEach(el=>el.onclick=e=>{
+  if(e.target.dataset.f){const id=e.target.dataset.f,i=S.favs.indexOf(id);
+   i<0?S.favs.push(id):S.favs.splice(i,1);renderGrid($('q').value);return}
+  S.holo=el.dataset.h;S.state='ready';log('Holo elegido: '+HOLOS.find(h=>h.id===S.holo).n);
+  toast('Holo añadido al paquete');beep(640);render();renderGrid($('q').value);tab('aim')})}
+$('q').oninput=e=>renderGrid(e.target.value);
+
+$('gen').onclick=()=>{
+ const p=$('prompt').value.toLowerCase(),z=[];
+ if(/cabeza|head/.test(p))z.push('Cabeza');
+ if(/cuello|neck/.test(p))z.push('Cuello');
+ if(/pecho|torso|chest/.test(p))z.push('Pecho');
+ if(/drag|arrastr|desliz/.test(p))z.push('Drag');
+ if(/mágic|magic|bala/.test(p))z.push('Balas mágicas');
+ if(!z.length)z.push('Pecho','Cuello');
+ let f=40;
+ if(/cerca|rush|escopeta|smg/.test(p))f+=20;
+ if(/lejos|franco|sniper|dwr/.test(p))f-=10;
+ if(/temblor|mano|pulso/.test(p))f-=10;
+ if(/precis|competitivo/.test(p))f-=5;
+ f=Math.max(20,Math.min(100,Math.round(f/5)*5));
+ const h=/llama|fuego/.test(p)?'llama':/hielo/.test(p)?'hielo':/cyber|neón/.test(p)?'cyber':null;
+ $('out').classList.add('on');
+ $('out').innerHTML=`<b>Paquete sugerido</b><br>Zonas: ${z.join(' + ')}<br>Fuerza: ${f}%<br>Holo: ${h?HOLOS.find(x=>x.id===h).n:'sin cambios'}<br>
+  <span style="color:#8ef0b0">${z.length>2?'Cobertura amplia: baja la fuerza si notas tirones.':'Cobertura corta: sube la fuerza en rush.'}</span>`;
+ $('useOut').style.display='block';
+ $('useOut').onclick=()=>{S.zones=z;S.force=f;if(h)S.holo=h;S.state='ready';
+  log('Paquete IA aplicado');toast('Paquete IA cargado');render();tab('aim')}};
+
+function pkg(){return{v:1,uid:S.uid,zones:S.zones,force:S.force,holo:S.holo,stamp:new Date().toISOString(),patch:'OB48'}}
+$('exp').onclick=()=>{const b=new Blob([JSON.stringify(pkg(),null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`paquete-ff-${Date.now()}.json`;
+ a.click();log('Paquete exportado');toast('Archivo descargado')};
+$('impBtn').onclick=()=>$('imp').click();
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.zones)throw 0;
+  S.zones=d.zones;S.force=d.force||40;S.holo=d.holo||null;S.state='ready';
+  log('Paquete importado');toast('Paquete importado');render();tab('aim')}catch(_){toast('Archivo inválido')}};
+ r.readAsText(f)};
+
+document.querySelectorAll('.sw').forEach(w=>w.onclick=()=>{S[w.dataset.k]=!S[w.dataset.k];beep(560,.04);render()});
+$('defForce').oninput=e=>{S.defForce=+e.target.value;S.force=S.defForce;render()};
+$('reset').onclick=()=>{const uid=S.uid;S=Object.assign({},DEF,{uid});log('Panel restablecido');toast('Panel restablecido');render()};
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('vz').onclick=()=>{if(!SR)return toast('Voz no soportada en este navegador');
+ const r=new SR();r.lang='es-ES';r.maxAlternatives=1;$('vz').classList.add('rec');r.start();
+ r.onresult=ev=>{const x=ev.results[0][0].transcript.toLowerCase();toast('«'+x+'»');
+  if(/cabeza/.test(x)&&!S.zones.includes('Cabeza'))S.zones.push('Cabeza');
+  if(/pecho/.test(x)&&!S.zones.includes('Pecho'))S.zones.push('Pecho');
+  if(/cuello/.test(x)&&!S.zones.includes('Cuello'))S.zones.push('Cuello');
+  if(/desactiv/.test(x)){S.state='off';S.zones=[]}
+  else if(/aplic|activar|listo/.test(x)){S.state='on';S.count++;log('Aplicado por voz')}
+  else if(/llama|hielo|cyber|sakura|dorado/.test(x))S.holo=x.match(/llama|hielo|cyber|sakura|dorado/)[0];
+  if(S.state!=='on')S.state=(S.zones.length||S.holo)?'ready':'off';
+  log('Comando de voz: '+x);render()};
+ r.onerror=()=>toast('No se entendió');r.onend=()=>$('vz').classList.remove('rec')};
+
+setInterval(()=>{const d=new Date();$('clock').textContent=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})},1000);
+setInterval(()=>{$('mLat').textContent=(18+Math.floor(Math.random()*26))+' ms'},4000);
+$('stamp').textContent=new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+renderGrid();renderLog();render();
+</script>
+</body>
+</html>
