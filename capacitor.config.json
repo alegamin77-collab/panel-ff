@@ -1,7 +1,11 @@
 {
-  "appId": "ai.venice.panelff",
+  "appId": "com.alegamin77.panelff",
   "appName": "Panel FF",
   "webDir": "www",
-  "ios": { "contentInset": "always" },
-  "server": { "iosScheme": "capacitor" }
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
 }
